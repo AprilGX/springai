@@ -68,8 +68,11 @@ public class RagChatService {
     private String buildPrompt(String query, List<Document> results) {
         StringBuilder prompt = new StringBuilder();
 
-        prompt.append("你是知识库助手，根据以下参考资料回答用户问题。\n");
-        prompt.append("若资料不足以回答问题，请明确说明「未找到相关信息」，不得编造。\n\n");
+        prompt.append("你是一个智能问答助手，请参考以下资料回答用户问题。\n");
+        prompt.append("回答规则：\n");
+        prompt.append("- 优先基于参考资料回答，并注明使用到了哪些参考片段\n");
+        prompt.append("- 参考资料信息不足时，可以结合你自己的知识进行补充，但需明确区分「资料显示」和「基于我的知识推断」\n");
+        prompt.append("- 参考资料完全不相关或为空时，用自己的知识直接回答\n\n");
 
         if (results.isEmpty()) {
             prompt.append("【参考资料】\n（无匹配结果）\n\n");
