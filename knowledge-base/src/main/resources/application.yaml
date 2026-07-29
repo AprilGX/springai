@@ -3,6 +3,10 @@ spring:
     name: knowledge-base
   profiles:
     active: local
+  main:
+    allow-bean-definition-overriding: true
+  autoconfigure:
+    exclude: org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusVectorStoreAutoConfiguration
   datasource:
     url: jdbc:mysql://localhost:3306/springai?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8
     username: root

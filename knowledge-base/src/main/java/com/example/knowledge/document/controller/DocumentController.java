@@ -2,6 +2,7 @@ package com.example.knowledge.document.controller;
 
 import com.example.knowledge.document.entity.KnowledgeDocument;
 import com.example.knowledge.document.service.DocumentService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,11 +18,8 @@ import java.util.Map;
 @RequestMapping("/api/v1/documents")
 public class DocumentController {
 
-    private final DocumentService documentService;
-
-    public DocumentController(DocumentService documentService) {
-        this.documentService = documentService;
-    }
+    @Autowired
+    private DocumentService documentService;
 
     /** 上传单个文档 */
     @PostMapping("/upload")
