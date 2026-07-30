@@ -6,7 +6,7 @@
  *   这样前后端不同端口也不会跨域，开发和生产部署都方便。
  */
 
-const BASE = '/api'
+const BASE = import.meta.env.VITE_DEMO1_BASE || '/api'
 
 /**
  * 从后端获取可用的 AI 模型列表

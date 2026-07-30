@@ -1,25 +1,23 @@
 spring:
   application:
     name: knowledge-base
-  profiles:
-    active: local
-  main:
-    allow-bean-definition-overriding: true
-  autoconfigure:
-    exclude: org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusVectorStoreAutoConfiguration
+
   datasource:
-    url: jdbc:mysql://localhost:3306/springai?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8
-    username: root
-    password: root
+    url: jdbc:mysql://118.178.197.218:3306/springai?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8
     driver-class-name: com.mysql.cj.jdbc.Driver
+
   sql:
     init:
       mode: always
       schema-locations: classpath:schema.sql
+
   servlet:
     multipart:
       max-file-size: 50MB
       max-request-size: 50MB
+
+  autoconfigure:
+    exclude: org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusVectorStoreAutoConfiguration
 
 mybatis-plus:
   configuration:
@@ -30,7 +28,7 @@ server:
   port: 8081
 
 knowledge:
-  upload-dir: E:/springai-knowledge/documents
+  upload-dir: C:/springai-knowledge/documents
   chunk-size: 800
   chunk-overlap: 100
   retrieval-top-k: 5
