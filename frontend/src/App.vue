@@ -1,27 +1,28 @@
 <script setup>
-/**
- * App.vue —— 根组件，提供顶部导航，在 AI 对话和知识库两个页面之间切换。
- */
 import { ref } from 'vue'
 import ChatBox from './components/ChatBox.vue'
 import KnowledgeBase from './components/KnowledgeBase.vue'
 
-/** 当前页面：'ai' = AI对话, 'kb' = 知识库 */
 const page = ref('kb')
 </script>
 
 <template>
   <div class="root">
-    <!-- 全局导航栏 -->
-    <nav class="nav">
-      <span class="nav-title">Spring AI</span>
+    <!-- 全局导航栏：Apple 风格超薄 44px 黑色顶栏 -->
+    <nav class="global-nav">
+      <span class="nav-logo">Spring AI</span>
       <div class="nav-tabs">
-        <button :class="{ active: page === 'ai' }" @click="page = 'ai'">AI 对话</button>
-        <button :class="{ active: page === 'kb' }" @click="page = 'kb'">知识库</button>
+        <button
+          :class="{ active: page === 'ai' }"
+          @click="page = 'ai'"
+        >AI 对话</button>
+        <button
+          :class="{ active: page === 'kb' }"
+          @click="page = 'kb'"
+        >知识库</button>
       </div>
     </nav>
 
-    <!-- 页面内容 -->
     <ChatBox v-if="page === 'ai'" />
     <KnowledgeBase v-if="page === 'kb'" />
   </div>
@@ -32,49 +33,60 @@ const page = ref('kb')
   height: 100dvh;
   display: flex;
   flex-direction: column;
+  background: var(--parchment);
 }
 
-.nav {
+.global-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 0 22px;
   height: 44px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--surface-black);
+  color: var(--canvas);
   flex-shrink: 0;
 }
 
-.nav-title {
+.nav-logo {
+  font-family: var(--font-display);
   font-size: 14px;
-  font-weight: 700;
-  color: var(--primary);
-  letter-spacing: 0.5px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--canvas);
 }
 
 .nav-tabs {
   display: flex;
-  gap: 4px;
+  gap: 0;
 }
 
 .nav-tabs button {
-  padding: 5px 14px;
+  padding: 4px 14px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 13px;
+  color: var(--ink-subtle);
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: -0.12px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color 0.2s, background 0.2s;
+}
+
+.nav-tabs button:hover {
+  color: var(--canvas);
 }
 
 .nav-tabs button.active {
-  background: var(--primary-light);
-  color: var(--primary);
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--canvas);
   font-weight: 500;
 }
 
 @media (max-width: 640px) {
-  .nav { padding: 0 14px; }
+  .global-nav {
+    padding: 0 14px;
+  }
 }
 </style>

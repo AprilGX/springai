@@ -13,7 +13,7 @@ import java.util.UUID;
  * 知识文档实体 —— 映射 MySQL 表 knowledge_document。
  *
  * <p>Lombok {@code @Data} 自动生成所有 getter / setter / toString / equals / hashCode，
- * 无需手写冗余样板代码。</p>
+ *
  */
 @Data
 @NoArgsConstructor
