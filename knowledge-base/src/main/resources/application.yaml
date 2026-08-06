@@ -1,6 +1,48 @@
 spring:
   application:
     name: knowledge-base
+  profiles:
+    active: local
+
+  cloud:
+    nacos:
+      config:
+        server-addr: 118.178.197.218:8848
+        username: nacos
+        password: GAOxin
+        namespace: 54859fd9-74b4-4813-b9fe-c2758acc22b2
+        group: DEFAULT_GROUP
+        file-extension: yaml
+
+    sentinel:
+      datasource:
+        flow:
+          nacos:
+            server-addr: ${spring.cloud.nacos.config.server-addr}
+            username: ${spring.cloud.nacos.config.username}
+            password: ${spring.cloud.nacos.config.password}
+            namespace: ${spring.cloud.nacos.config.namespace}
+            group-id: ${spring.cloud.nacos.config.group}
+            data-id: knowledge-base-sentinel-flow
+            data-type: json
+            rule-type: flow
+        degrade:
+          nacos:
+            server-addr: ${spring.cloud.nacos.config.server-addr}
+            username: ${spring.cloud.nacos.config.username}
+            password: ${spring.cloud.nacos.config.password}
+            namespace: ${spring.cloud.nacos.config.namespace}
+            group-id: ${spring.cloud.nacos.config.group}
+            data-id: knowledge-base-sentinel-degrade
+            data-type: json
+            rule-type: degrade
+
+  config:
+    import:
+      - nacos:knowledge-base.yaml?server-addr=118.178.197.218:8848&namespace=54859fd9-74b4-4813-b9fe-c2758acc22b2&username=nacos&password=GAOxin&group=DEFAULT_GROUP
+
+  autoconfigure:
+    exclude: org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusVectorStoreAutoConfiguration
 
   datasource:
     url: jdbc:mysql://118.178.197.218:3306/springai?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8
@@ -16,9 +58,6 @@ spring:
       max-file-size: 50MB
       max-request-size: 50MB
 
-  autoconfigure:
-    exclude: org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusVectorStoreAutoConfiguration
-
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
@@ -32,3 +71,8 @@ knowledge:
   chunk-size: 800
   chunk-overlap: 100
   retrieval-top-k: 5
+
+logging:
+  level:
+    com.alibaba.nacos: DEBUG
+    org.springframework.cloud.alibaba.nacos: DEBUG

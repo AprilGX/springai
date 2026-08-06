@@ -1,17 +1,22 @@
 package com.example.knowledge.rag.controller;
 
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.example.knowledge.rag.service.RagChatService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
-/**
- * RAG 对话控制器 —— 对外暴露知识库问答接口。
- */
 @RestController
 public class RagChatController {
+
+    private static final Logger log = LoggerFactory.getLogger(RagChatController.class);
 
     private final RagChatService ragChatService;
 
@@ -19,18 +24,26 @@ public class RagChatController {
         this.ragChatService = ragChatService;
     }
 
-    /**
-     * 知识库问答接口。
-     *
-     * <p>用户输入问题 → 后端检索相关文档片段 → 组装增强 Prompt →
-     * LLM 生成回答。整个链路在单个请求中同步完成。</p>
-     *
-     * @param message 用户问题
-     * @return LLM 基于知识库生成的回答
-     */
     @GetMapping("/api/v1/chat")
-    public Map<String, String> chat(@RequestParam String message) {
+    @SentinelResource(
+            value = "ragChat",
+            blockHandler = "ragChatBlock",
+            fallback = "ragChatFallback"
+    )
+    public ResponseEntity<Map<String, String>> chat(@RequestParam String message) {
         String reply = ragChatService.chat(message);
-        return Map.of("reply", reply);
+        return ResponseEntity.ok(Map.of("reply", reply));
+    }
+
+    public static ResponseEntity<Map<String, String>> ragChatBlock(String message, BlockException e) {
+        log.warn("Sentinel 阻断: {}", e.getClass().getSimpleName());
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(Map.of("reply", "当前请求人数过多，请稍后重试。"));
+    }
+
+    public static ResponseEntity<Map<String, String>> ragChatFallback(String message, Throwable t) {
+        log.error("RAG 链路异常: {}", t.getMessage(), t);
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of("reply", "知识库服务暂时不可用，请尝试换个问法或稍后重试。"));
     }
 }
