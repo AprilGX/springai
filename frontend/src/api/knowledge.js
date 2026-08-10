@@ -50,3 +50,22 @@ export async function ragChat(message) {
     if (!res.ok) throw new Error(`请求失败: ${res.status}`)
     return res.json()
 }
+
+export function ragChatStream(message, onStep, onDone, onError) {
+    const url = `${BASE}/chat?message=${encodeURIComponent(message)}`
+    const es = new EventSource(url)
+
+    es.addEventListener('step', (e) => {
+        try { onStep(JSON.parse(e.data)) } catch (_) {}
+    })
+
+    es.addEventListener('done', (e) => {
+        try { onDone(JSON.parse(e.data)) } catch (_) {}
+        es.close()
+    })
+
+    es.addEventListener('error', () => {
+        es.close()
+        onError('请求失败或连接中断')
+    })
+}

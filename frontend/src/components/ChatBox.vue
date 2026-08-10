@@ -1,6 +1,7 @@
 <script setup>
 import { ref, nextTick, onMounted } from 'vue'
 import { fetchModels, sendMessage } from '../api/chat.js'
+import MarkdownRenderer from './MarkdownRenderer.vue'
 
 const messages = ref([])
 const input = ref('')
@@ -87,7 +88,8 @@ function handleKeydown(e) {
             <div class="msg-label" v-if="msg.role === 'assistant'">
               {{ models.find(m => m.id === msg.model)?.name || msg.model }}
             </div>
-            <div class="msg-text">{{ msg.content }}</div>
+            <MarkdownRenderer v-if="msg.role === 'assistant'" :content="msg.content" />
+            <div v-else class="msg-text">{{ msg.content }}</div>
           </div>
         </div>
 
@@ -137,7 +139,7 @@ function handleKeydown(e) {
 
 .container {
   width: 100%;
-  max-width: 720px;
+  max-width: 860px;
   margin: 0 auto;
   height: 100%;
   display: flex;
@@ -254,7 +256,7 @@ function handleKeydown(e) {
 }
 
 .msg-bubble {
-  max-width: 72%;
+  max-width: 88%;
   padding: 10px 16px;
   border-radius: var(--radius-lg);
   font-family: var(--font-text);
@@ -398,7 +400,7 @@ function handleKeydown(e) {
   }
 
   .msg-bubble {
-    max-width: 85%;
+    max-width: 93%;
   }
 
   .input-area {
@@ -416,7 +418,7 @@ function handleKeydown(e) {
 
 @media (max-width: 380px) {
   .msg-bubble {
-    max-width: 90%;
+    max-width: 96%;
   }
 }
 </style>

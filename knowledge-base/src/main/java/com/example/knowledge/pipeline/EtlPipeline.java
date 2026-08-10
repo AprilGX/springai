@@ -11,12 +11,6 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * ETL 流水线 —— 原始文档 → 可检索的向量化片段。
- *
- * <p>阶段：解析 → 分片 → 打标 → 写入 Milvus 向量库。</p>
- * <p>向量化由 MilvusVectorStore 内部完成，使用阿里百炼 Embedding。</p>
- */
 @Component
 public class EtlPipeline {
 
@@ -25,6 +19,7 @@ public class EtlPipeline {
     private final DocumentReaderService readerService;
     private final TextSplitterService splitterService;
     private final VectorStore vectorStore;
+    private final LuceneIndexService luceneIndexService;
 
     @Value("${knowledge.chunk-size:800}")
     private int chunkSize;
@@ -34,35 +29,31 @@ public class EtlPipeline {
 
     public EtlPipeline(DocumentReaderService readerService,
                        TextSplitterService splitterService,
-                       VectorStore vectorStore) {
+                       VectorStore vectorStore,
+                       LuceneIndexService luceneIndexService) {
         this.readerService = readerService;
         this.splitterService = splitterService;
         this.vectorStore = vectorStore;
+        this.luceneIndexService = luceneIndexService;
     }
 
-    /**
-     * 执行完整 ETL 流程，结束后回填 chunkIds 到实体。
-     */
     public void process(KnowledgeDocument docEntity) {
         try {
-            // 阶段 1：解析
             docEntity.setStatus("PARSING");
             List<Document> documents = readerService.read(docEntity.getFilePath());
 
-            // 阶段 2：分片
             docEntity.setStatus("SPLITTING");
             List<Document> chunks = splitterService.split(documents, chunkSize, chunkOverlap);
 
-            // 阶段 3：打标 —— 每个分片携带源文档 ID
             for (Document chunk : chunks) {
                 chunk.getMetadata().put("docId", docEntity.getId());
             }
 
-            // 阶段 4：写入 Milvus（内部自动调用 Embedding）
             docEntity.setStatus("EMBEDDING");
             vectorStore.add(chunks);
 
-            // 记录分片 ID 列表，用于删除时同步清理向量库
+            luceneIndexService.add(chunks);
+
             String chunkIds = chunks.stream()
                     .map(Document::getId)
                     .collect(Collectors.joining(","));

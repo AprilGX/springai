@@ -68,6 +68,7 @@ server:
 
 knowledge:
   upload-dir: C:/springai-knowledge/documents
+  lucene-dir: C:/springai-knowledge/lucene
   chunk-size: 800
   chunk-overlap: 100
   retrieval-top-k: 5

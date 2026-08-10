@@ -3,6 +3,9 @@ package com.example.knowledge.document.service;
 import com.example.knowledge.document.entity.KnowledgeDocument;
 import com.example.knowledge.document.repository.DocumentRepository;
 import com.example.knowledge.pipeline.EtlPipeline;
+import com.example.knowledge.pipeline.LuceneIndexService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -22,18 +25,23 @@ import java.util.UUID;
 @Service
 public class DocumentService {
 
+    private static final Logger log = LoggerFactory.getLogger(DocumentService.class);
+
     private final DocumentRepository documentRepository;
     private final EtlPipeline etlPipeline;
     private final VectorStore vectorStore;
+    private final LuceneIndexService luceneIndexService;
     private final Path uploadDir;
 
     public DocumentService(DocumentRepository documentRepository,
                            EtlPipeline etlPipeline,
                            VectorStore vectorStore,
+                           LuceneIndexService luceneIndexService,
                            @Value("${knowledge.upload-dir}") String uploadDirPath) {
         this.documentRepository = documentRepository;
         this.etlPipeline = etlPipeline;
         this.vectorStore = vectorStore;
+        this.luceneIndexService = luceneIndexService;
         this.uploadDir = Paths.get(uploadDirPath);
         initUploadDir();
     }
@@ -88,6 +96,12 @@ public class DocumentService {
         if (chunkIds != null && !chunkIds.isEmpty()) {
             List<String> ids = Arrays.asList(chunkIds.split(","));
             vectorStore.delete(ids);
+        }
+
+        try {
+            luceneIndexService.deleteByDocId(id);
+        } catch (IOException e) {
+            log.warn("Lucene 索引删除失败: docId={}", id, e);
         }
 
         documentRepository.deleteById(id);

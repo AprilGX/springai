@@ -1,9 +1,10 @@
 <script setup>
 import { ref, nextTick, onMounted } from 'vue'
 import {
-  uploadDocument, listDocuments, deleteDocument, ragChat,
+  uploadDocument, listDocuments, deleteDocument, ragChatStream,
   verifyAuth, isAuthenticated, logout
 } from '../api/knowledge.js'
+import MarkdownRenderer from './MarkdownRenderer.vue'
 
 const activeTab = ref('docs')
 const docs = ref([])
@@ -15,6 +16,7 @@ const input = ref('')
 const loading = ref(false)
 const chatRef = ref(null)
 const inputRef = ref(null)
+const steps = ref([])
 
 const authenticated = ref(isAuthenticated())
 const authUser = ref('')
@@ -90,13 +92,17 @@ async function handleSend() {
   const text = input.value.trim()
   if (!text || loading.value) return
   messages.value.push({ role: 'user', content: text })
-  input.value = ''; loading.value = true; scrollBottom()
+  input.value = ''; loading.value = true; steps.value = []; scrollBottom()
   try {
-    const data = await ragChat(text)
-    messages.value.push({ role: 'assistant', content: data.reply })
-  } catch {
+    await ragChatStream(text,
+      (step) => { steps.value.push(step); scrollBottom() },
+      (done) => { messages.value.push({ role: 'assistant', content: done.reply }); loading.value = false; steps.value = []; scrollBottom(); inputRef.value?.focus() },
+      (err) => { messages.value.push({ role: 'assistant', content: err, error: true }); loading.value = false; steps.value = []; scrollBottom(); inputRef.value?.focus() }
+    )
+  } catch (e) {
     messages.value.push({ role: 'assistant', content: '请求失败', error: true })
-  } finally { loading.value = false; scrollBottom(); inputRef.value?.focus() }
+    loading.value = false; steps.value = []; scrollBottom(); inputRef.value?.focus()
+  }
 }
 
 function handleKeydown(e) {
@@ -169,13 +175,20 @@ function handleKeydown(e) {
 
         <div v-for="(msg, i) in messages" :key="i" :class="['msg-row', msg.role]">
           <div class="msg-bubble" :class="{ error: msg.error }">
-            <div class="msg-text">{{ msg.content }}</div>
+            <div v-if="msg.role === 'user'" class="msg-text">{{ msg.content }}</div>
+            <MarkdownRenderer v-else :content="msg.content" />
           </div>
         </div>
 
         <div v-if="loading" class="msg-row assistant">
-          <div class="msg-bubble typing">
-            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <div class="msg-bubble steps-bubble">
+            <div v-for="(s, i) in steps" :key="i" class="step-line" :style="{ animationDelay: '0s' }">
+              <span class="step-dot"></span>
+              <span class="step-text">{{ s.message }}</span>
+            </div>
+            <div v-if="steps.length === 0" class="typing">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
           </div>
         </div>
       </main>
@@ -207,7 +220,7 @@ function handleKeydown(e) {
 
 .container {
   width: 100%;
-  max-width: 720px;
+  max-width: 860px;
   margin: 0 auto;
   height: 100%;
   display: flex;
@@ -579,7 +592,7 @@ function handleKeydown(e) {
 }
 
 .msg-bubble {
-  max-width: 72%;
+  max-width: 88%;
   padding: 10px 16px;
   border-radius: var(--radius-lg);
   font-family: var(--font-text);
@@ -628,6 +641,47 @@ function handleKeydown(e) {
 @keyframes bounce {
   0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
   40%            { transform: scale(1);   opacity: 1; }
+}
+
+.steps-bubble {
+  padding: 12px 18px;
+  font-size: 15px;
+  min-width: 220px;
+}
+
+.step-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  animation: fadeIn 0.25s ease;
+  color: var(--ink-muted);
+}
+
+.step-line:last-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.step-text { line-height: 1.4; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
 }
 
 /* 输入区 */
@@ -724,7 +778,7 @@ function handleKeydown(e) {
   }
 
   .msg-bubble {
-    max-width: 85%;
+    max-width: 93%;
   }
 
   .input-area {
@@ -761,7 +815,7 @@ function handleKeydown(e) {
   }
 
   .msg-bubble {
-    max-width: 90%;
+    max-width: 96%;
   }
 }
 </style>
